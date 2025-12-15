@@ -37,20 +37,21 @@ func maximum(data []int) int {
 		return 0
 	}
 
-	max := data[0]
+	maxNumbInData := data[0]
 
 	for i := 0; i < len(data); i++ {
-		if data[i] > max {
-			max = data[i]
+		if data[i] > maxNumbInData {
+			maxNumbInData = data[i]
 		}
 	}
 
-	return max
+	return maxNumbInData
 }
 
 // maxChunks returns the maximum number of elements in a chunks.
 func maxChunks(data []int) int {
 	// ваш код здесь
+
 	var wg sync.WaitGroup
 
 	maxNumb := make([]int, CHUNKS)
@@ -60,9 +61,15 @@ func maxChunks(data []int) int {
 		return maximum(data)
 	}
 
-	for i := 0; i < CHUNKS; i++ {
+	deltaSlice := (len(data) / CHUNKS)
 
-		chunksData := data[(i * (len(data) / CHUNKS)):(i*(len(data)/CHUNKS) + (len(data) / CHUNKS))]
+	for i := 0; i < CHUNKS; i++ {
+		chunksData := data[(i * deltaSlice):(i*deltaSlice + deltaSlice)]
+
+		if i == CHUNKS-1 && len(data)%CHUNKS != 0 {
+			chunksData = data[(i * deltaSlice):]
+		}
+
 		wg.Add(1)
 
 		go func(chunksData []int) {
@@ -89,7 +96,7 @@ func main() {
 	max := maximum(data)
 	elapsed := time.Since(begin)
 
-	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed)
+	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed) // Переменную max не я придумал. Это было в исходном листинге задани!!!
 
 	fmt.Printf("Ищем максимальное значение в %d потоков\n", CHUNKS)
 	// ваш код здесь
